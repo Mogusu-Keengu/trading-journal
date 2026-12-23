@@ -1,0 +1,10 @@
+# Netlify: the website is static, Convex is the backend.
+# Set CONVEX_DEPLOY_KEY (production key from the Convex dashboard) in Netlify's environment variables.
+[build]
+  command = "npx convex deploy --cmd 'npm run build'"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

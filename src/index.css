@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body { height: 100%; }
+#root { min-height: 100%; }
+body { @apply bg-bg text-zinc-200 font-sans antialiased; font-feature-settings: 'tnum'; }
+
+@layer components {
+  .card { @apply rounded-lg border border-line bg-panel; }
+  .card-title { @apply text-[11px] font-semibold uppercase tracking-wider text-zinc-400; }
+  .btn { @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-panel2 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800 disabled:opacity-50; }
+  .btn-primary { @apply border-accent/60 bg-accent/90 text-black hover:bg-accent; }
+  .btn-danger { @apply text-loss hover:border-loss/60; }
+  .input { @apply w-full rounded-md border border-line bg-panel2 px-2.5 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-accent/60 focus:outline-none; }
+  .label { @apply mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line bg-panel2 px-2 py-0.5 text-[11px] text-zinc-300; }
+  .th { @apply px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+.recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
