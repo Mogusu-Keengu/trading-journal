@@ -87,7 +87,7 @@ function UserMenu() {
   const initial = (me?.name || me?.email || '?').trim()[0]?.toUpperCase();
   return (
     <Popover width="w-64" button={
-      <button className="grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-line bg-panel2 text-xs font-semibold text-zinc-200 hover:border-zinc-500" title={me?.email}>
+      <button className="grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-line bg-panel2 text-xs font-semibold text-zinc-200 hover:border-zinc-500" title={me?.username || me?.email}>
         {me?.image ? <img src={me.image} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : initial}
       </button>
     }>
@@ -95,7 +95,7 @@ function UserMenu() {
         <div>
           <div className="px-1 pb-2">
             <div className="truncate text-sm font-medium text-zinc-100">{me?.name || 'Signed in'}</div>
-            <div className="truncate text-[11px] text-zinc-500">{me?.email}</div>
+            <div className="truncate text-[11px] text-zinc-500">{me?.username || me?.email}</div>
           </div>
           <button className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-[13px] text-zinc-300 hover:bg-zinc-800" onClick={() => { close(); sync({ full: true }); }}>
             <RefreshCw size={13} /> Re-download everything

@@ -10,7 +10,7 @@ const direction = v.union(v.literal("Long"), v.literal("Short"));
 
 export default defineSchema({
   users: defineTable({
-    email: v.string(),
+    email: v.optional(v.string()),
     name: v.optional(v.string()),
     image: v.optional(v.string()),
   }).index("by_email", ["email"]),

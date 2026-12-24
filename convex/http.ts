@@ -1,46 +1,3 @@
-// import { httpRouter } from "convex/server";
-// import { ConvexError } from "convex/values";
-// import { internal } from "./_generated/api";
-// import { httpAction } from "./_generated/server";
-// import { sha256Hex } from "./model";
-
-// const http = httpRouter();
-
-// const json = (body: unknown, status = 200) =>
-//   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-
-// // The MT5 Expert Advisor posts here. Auth is the account's API key (compared by SHA-256 hash).
-// http.route({
-//   path: "/ingest",
-//   method: "POST",
-//   handler: httpAction(async (ctx, req) => {
-//     const key = (req.headers.get("x-api-key") ?? "").trim();
-//     if (!key) return json({ error: "missing x-api-key header" }, 401);
-//     let payload: unknown;
-//     try {
-//       payload = await req.json();
-//     } catch {
-//       return json({ error: "body must be JSON" }, 400);
-//     }
-//     try {
-//       const res = await ctx.runMutation(internal.ingest.run, { apiKeyHash: await sha256Hex(key), payload });
-//       return json(res);
-//     } catch (e) {
-//       if (e instanceof ConvexError) {
-//         const d = e.data as { status?: number; message?: string } | string;
-//         return typeof d === "string" ? json({ error: d }, 400) : json({ error: d.message ?? "rejected" }, d.status ?? 400);
-//       }
-//       console.error("ingest failed", e);
-//       return json({ error: "server error" }, 500);
-//     }
-//   }),
-// });
-
-// http.route({ path: "/health", method: "GET", handler: httpAction(async () => json({ ok: true, time: new Date().toISOString() })) });
-
-// export default http;
-
-
 import { httpRouter } from "convex/server";
 import { ConvexError } from "convex/values";
 import { internal } from "./_generated/api";
@@ -93,7 +50,7 @@ http.route({
   handler: httpAction(async () =>
     page(
       "Trade Journal - Privacy Policy",
-      `<p>Trade Journal is a personal trading journal. When you sign in with Google we receive your name, email address and profile picture, only to identify your account.</p>
+      `<p>Trade Journal is a personal trading journal. When you sign up we store the username you choose and a hashed password, only to identify your account.</p>
 <p>We store the trading data you or your MetaTrader EA send (trades, balances, notes, screenshots). It is visible only to your own account and is never sold or shared with third parties.</p>
 <p>You can delete your accounts and trades inside the app at any time. To have your whole user record deleted, contact the site owner.</p>`,
     ),
