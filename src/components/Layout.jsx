@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, BarChart3, Check, ChevronDown, Filter, LayoutDashboard, List, LogOut, RefreshCw, Settings, Wallet, X } from 'lucide-react';
+import { BookOpen, BarChart3, Check, ChevronDown, Filter, LayoutDashboard, List, LogOut, RefreshCw, Settings, Wallet, X , Clock} from 'lucide-react';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useJournal } from '../context/JournalContext.jsx';
-import { RANGES, SESSIONS, activeFilterCount } from '../lib/analytics.js';
-import { cls, money } from '../lib/format.js';
+import { RANGES, activeFilterCount, sessionNames } from '../lib/analytics.js';import { cls, money } from '../lib/format.js';
 import { ChipToggle, Modal, Popover, Segmented, TagInput, Field } from './ui.jsx';
 
 const NAV = [
@@ -12,6 +11,7 @@ const NAV = [
   ['/trades', 'Trades', List],
   ['/journal', 'Journal', BookOpen],
   ['/reports', 'Reports', BarChart3],
+  ['/sessions', 'Sessions', Clock],
   ['/accounts', 'Accounts', Wallet],
 ];
 
@@ -110,8 +110,7 @@ function UserMenu() {
 }
 
 function FilterButton() {
-  const { filters, setFilters, scopedTrades, settings } = useJournal();
-  const n = activeFilterCount(filters);
+const { filters, setFilters, scopedTrades, settings, sessions } = useJournal();  const n = activeFilterCount(filters);
   const symbols = useMemo(() => [...new Set(scopedTrades.map((t) => t.symbol))].sort(), [scopedTrades]);
   const setups = useMemo(() => [...new Set([...(settings.setups || []), ...scopedTrades.map((t) => t.setup).filter(Boolean), 'Untagged'])], [settings, scopedTrades]);
   const tags = useMemo(() => [...new Set(scopedTrades.flatMap((t) => t.tags || []))].sort(), [scopedTrades]);
@@ -127,8 +126,7 @@ function FilterButton() {
         <Field label="Result"><Segmented options={['All', 'Wins', 'Losses']} value={filters.result || 'All'} onChange={(v) => set('result', v)} /></Field>
         <Field label="Reviewed"><Segmented options={['All', 'Reviewed', 'Unreviewed']} value={filters.reviewed || 'All'} onChange={(v) => set('reviewed', v)} /></Field>
         <Field label="Symbols"><ChipToggle options={symbols} value={filters.symbols || []} onChange={(v) => set('symbols', v)} /></Field>
-        <Field label="Session (UTC)"><ChipToggle options={SESSIONS} value={filters.sessions || []} onChange={(v) => set('sessions', v)} /></Field>
-        <Field label="Setups"><ChipToggle options={setups} value={filters.setups || []} onChange={(v) => set('setups', v)} /></Field>
+<Field label="Session (opened, Kenyan time)"><ChipToggle options={sessionNames(sessions)} value={filters.sessions || []} onChange={(v) => set('sessions', v)} /></Field>        <Field label="Setups"><ChipToggle options={setups} value={filters.setups || []} onChange={(v) => set('setups', v)} /></Field>
         {tags.length > 0 && <Field label="Tags"><ChipToggle options={tags} value={filters.tags || []} onChange={(v) => set('tags', v)} /></Field>}
       </div>
     </Popover>

@@ -39,16 +39,32 @@ export function rangeBounds(range, custom, now = new Date()) {
 }
 
 /* ------------------------------ filtering ------------------------------ */
-export const SESSIONS = ['Asia', 'London', 'New York', 'Off-hours'];
-export function sessionOf(iso) {
-  const h = new Date(iso).getUTCHours();
-  if (h >= 13 && h < 21) return 'New York';
-  if (h >= 7 && h < 13) return 'London';
-  if (h >= 0 && h < 7) return 'Asia';
-  return 'Off-hours';
+// Sessions are defined in Kenyan time (EAT, UTC+3, no daylight saving) on the Sessions page.
+export const KENYA_OFFSET_MIN = 180;
+export const DEFAULT_SESSIONS = [
+  { name: 'Asia', start: '03:00', end: '10:00', color: '#38bdf8' },
+  { name: 'London', start: '10:00', end: '16:00', color: '#a3e635' },
+  { name: 'New York', start: '16:00', end: '00:00', color: '#f59e0b' },
+];
+export const OFF_HOURS = 'Off-hours';
+export const sessionNames = (sessions = DEFAULT_SESSIONS) => [...sessions.map((s) => s.name), OFF_HOURS];
+const toMin = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+export const minuteOfDayKenya = (iso) => {
+  const m = Math.floor(new Date(iso).getTime() / 60000) + KENYA_OFFSET_MIN;
+  return ((m % 1440) + 1440) % 1440;
+};
+// A session belongs to the time the trade was OPENED. start == end means "all day"; start > end wraps past midnight.
+export function sessionOf(iso, sessions = DEFAULT_SESSIONS) {
+  const m = minuteOfDayKenya(iso);
+  for (const s of sessions) {
+    const a = toMin(s.start), b = toMin(s.end);
+    const hit = a === b ? true : a < b ? m >= a && m < b : m >= a || m < b;
+    if (hit) return s.name;
+  }
+  return OFF_HOURS;
 }
 
-export function applyFilters(trades, f = {}) {
+export function applyFilters(trades, f = {}, sessions = DEFAULT_SESSIONS) {
   return trades.filter((t) => {
     if (f.symbols?.length && !f.symbols.includes(t.symbol)) return false;
     if (f.direction && f.direction !== 'All' && t.direction !== f.direction) return false;
@@ -56,7 +72,7 @@ export function applyFilters(trades, f = {}) {
     if (f.result === 'Losses' && !(t.net < 0)) return false;
     if (f.setups?.length && !f.setups.includes(t.setup || 'Untagged')) return false;
     if (f.tags?.length && !f.tags.some((x) => (t.tags || []).includes(x))) return false;
-    if (f.sessions?.length && !f.sessions.includes(sessionOf(t.openTime))) return false;
+    if (f.sessions?.length && !f.sessions.includes(sessionOf(t.openTime, sessions))) return false;
     if (f.reviewed === 'Reviewed' && !(t.notes || t.setup || (t.rating || 0) > 0)) return false;
     if (f.reviewed === 'Unreviewed' && (t.notes || t.setup || (t.rating || 0) > 0)) return false;
     return true;
@@ -237,7 +253,7 @@ export const bySetup = (trades) => groupBy(trades, (t) => t.setup || 'Untagged')
 export const byTag = (trades) => groupBy(trades, (t) => t.tags || []);
 export const byMistake = (trades) => groupBy(trades, (t) => t.mistakes || []);
 export const byEmotion = (trades) => groupBy(trades, (t) => t.emotion);
-export const bySession = (trades) => groupBy(trades, (t) => sessionOf(t.openTime), SESSIONS);
+export const bySession = (trades, sessions = DEFAULT_SESSIONS) => groupBy(trades, (t) => sessionOf(t.openTime, sessions), sessionNames(sessions));
 export const byAccount = (trades, accounts) => groupBy(trades, (t) => accounts.find((a) => a.id === t.accountId)?.name || 'Unknown');
 export const byMonth = (trades) => groupBy(trades, (t) => dayKey(t.closeTime).slice(0, 7)).sort((a, b) => a.key.localeCompare(b.key));
 

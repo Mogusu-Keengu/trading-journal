@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, Search, Star } from 'lucide-react';
 import { useJournal } from '../context/JournalContext.jsx';
-import { cls, duration, fmtDateTime, fixed, money, pnlColor, priceFmt } from '../lib/format.js';
-import { Empty } from '../components/ui.jsx';
+import { cls, duration, fmtEAT, fixed, money, pnlColor, priceFmt } from '../lib/format.js';
+import { Empty, ChipToggle } from '../components/ui.jsx';
+import { sessionNames, sessionOf } from '../lib/analytics.js';
 
 const COLS = [
-  ['closeTime', 'Closed', (t) => new Date(t.closeTime).getTime()],
+  ['openTime', 'Opened (EAT)', (t) => new Date(t.openTime).getTime()],
+  ['session', 'Session', (t) => t.session || ''],
+  ['closeTime', 'Closed (EAT)', (t) => new Date(t.closeTime).getTime()],
   ['symbol', 'Symbol', (t) => t.symbol],
   ['direction', 'Side', (t) => t.direction],
   ['volume', 'Lots', (t) => t.volume],
@@ -26,21 +29,22 @@ function toCsv(rows, accounts) {
 }
 
 export default function Trades() {
-  const { trades, accounts, setTradeId, symbol, isAll } = useJournal();
+  const { trades, accounts, setTradeId, symbol, isAll, sessions, filters, setFilters } = useJournal();
   const [q, setQ] = useState('');
-  const [sort, setSort] = useState({ key: 'closeTime', dir: -1 });
+  const [sort, setSort] = useState({ key: 'openTime', dir: -1 });
   const [page, setPage] = useState(0);
   const PER = 50;
 
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const f = s ? trades.filter((t) => [t.symbol, t.setup, t.notes, t.comment, String(t.ticket), ...(t.tags || []), ...(t.mistakes || [])].join(' ').toLowerCase().includes(s)) : trades;
+    const base = trades.map((t) => ({ ...t, session: sessionOf(t.openTime, sessions) }));
+    const f = s ? base.filter((t) => [t.symbol, t.session, t.setup, t.notes, t.comment, String(t.ticket), ...(t.tags || []), ...(t.mistakes || [])].join(' ').toLowerCase().includes(s)) : base;
     const col = COLS.find((c) => c[0] === sort.key)[2];
     return [...f].sort((a, b) => {
       const x = col(a), y = col(b);
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [trades, q, sort]);
+  }, [trades, q, sort, sessions]);
 
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   const cur = Math.min(page, pages - 1);
@@ -61,12 +65,16 @@ export default function Trades() {
           <Search size={14} className="absolute left-2.5 top-2.5 text-zinc-500" />
           <input className="input !pl-8" placeholder="Search symbol, setup, notes, ticket…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
         </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] uppercase tracking-wide text-zinc-500">Session</span>
+          <ChipToggle options={sessionNames(sessions)} value={filters.sessions || []} onChange={(v) => { setFilters({ ...filters, sessions: v }); setPage(0); }} />
+        </div>
         <div className="text-xs text-zinc-500">{rows.length} trades · net <b className={pnlColor(total)}>{money(total, { sign: true, symbol })}</b></div>
         <button className="btn ml-auto" onClick={exportCsv} disabled={!rows.length}><Download size={13} /> Export CSV</button>
       </div>
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[1000px] text-[13px]">
+        <table className="w-full min-w-[1200px] text-[13px]">
           <thead className="border-b border-line">
             <tr>
               {!isAll || accounts.length > 1 ? <th className="th">Account</th> : null}
@@ -88,7 +96,9 @@ export default function Trades() {
                   {!isAll || accounts.length > 1 ? (
                     <td className="px-3 py-2"><span className="inline-flex items-center gap-1.5 text-zinc-400"><span className="h-2 w-2 rounded-full" style={{ background: a?.color }} />{a?.name?.split(' ')[0]}</span></td>
                   ) : null}
-                  <td className="px-3 py-2 text-zinc-300">{fmtDateTime(t.closeTime)}</td>
+                  <td className="px-3 py-2 text-zinc-300">{fmtEAT(t.openTime)}</td>
+                  <td className="px-3 py-2"><span className="chip">{t.session}</span></td>
+                  <td className="px-3 py-2 text-zinc-400">{fmtEAT(t.closeTime)}</td>
                   <td className="px-3 py-2 font-semibold text-zinc-100">{t.symbol}</td>
                   <td className={cls('px-3 py-2', t.direction === 'Long' ? 'text-gain' : 'text-loss')}>{t.direction}</td>
                   <td className="px-3 py-2 text-zinc-300">{t.volume}</td>

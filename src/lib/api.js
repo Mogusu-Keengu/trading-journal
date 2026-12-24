@@ -5,7 +5,7 @@ const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj?.[k] !== u
 
 const TRADE_FIELDS = ['setup', 'tags', 'mistakes', 'emotion', 'rating', 'notes', 'attachments'];
 const JOURNAL_FIELDS = ['plan', 'bias', 'review', 'lessons', 'mood', 'followedPlan', 'grade'];
-const SETTINGS_FIELDS = ['currencySymbol', 'setups', 'mistakes'];
+const SETTINGS_FIELDS = ['currencySymbol', 'setups', 'mistakes', 'sessions'];
 const ACCOUNT_FIELDS = ['name', 'login', 'server', 'type', 'currency', 'startBalance', 'color', 'rules', 'enabled'];
 
 // Same method names the pages already use; everything now goes to Convex.

@@ -62,11 +62,11 @@ function Row({ label, a, b, fmt = (v) => v }) {
 }
 
 export default function Reports() {
-  const { trades, accounts, stats: s, symbol } = useJournal();
+  const { trades, accounts, stats: s, symbol, sessions } = useJournal();
   const m = (v) => money(v, { symbol });
 
   const r = useMemo(() => ({
-    symbol: bySymbol(trades), weekday: byWeekday(trades), hour: byHour(trades), session: bySession(trades), duration: byDuration(trades),
+    symbol: bySymbol(trades), weekday: byWeekday(trades), hour: byHour(trades), session: bySession(trades, sessions), duration: byDuration(trades),
     setup: bySetup(trades), tag: byTag(trades), mistake: byMistake(trades), emotion: byEmotion(trades), account: byAccount(trades, accounts), month: byMonth(trades),
     dist: rDistribution(trades),
   }), [trades, accounts]);
@@ -137,7 +137,7 @@ export default function Reports() {
       <div className="grid gap-3 xl:grid-cols-3">
         <Breakdown title="By symbol" rows={r.symbol} symbol={symbol} />
         <Breakdown title="By weekday (open)" rows={r.weekday} symbol={symbol} />
-        <Breakdown title="By session (UTC)" rows={r.session} symbol={symbol} hint="Asia 00-07 · London 07-13 · New York 13-21" />
+        <Breakdown title="By session (opened, Kenyan time)" rows={r.session} symbol={symbol} hint={sessions.map((x) => `${x.name} ${x.start}-${x.end}`).join(" · ")} />
         <Breakdown title="By hour of day (local)" rows={r.hour} symbol={symbol} wide />
         <Breakdown title="By holding time" rows={r.duration} symbol={symbol} />
         <Breakdown title="By setup" rows={r.setup} symbol={symbol} />

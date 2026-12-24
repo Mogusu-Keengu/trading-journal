@@ -8,6 +8,7 @@ import Journal from './pages/Journal.jsx';
 import Reports from './pages/Reports.jsx';
 import Accounts from './pages/Accounts.jsx';
 import { useJournal } from './context/JournalContext.jsx';
+import Sessions from './pages/Sessions.jsx';
 
 export default function App() {
   const { loaded } = useJournal();
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/trades" element={<Trades />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/sessions" element={<Sessions />} />
         <Route path="/accounts" element={<Accounts />} />
         <Route path="*" element={<Dashboard />} />
       </Routes>

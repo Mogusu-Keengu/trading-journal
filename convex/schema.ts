@@ -128,5 +128,6 @@ export default defineSchema({
     currencySymbol: v.string(),
     setups: v.array(v.string()),
     mistakes: v.array(v.string()),
+    sessions: v.optional(v.array(v.object({ name: v.string(), start: v.string(), end: v.string(), color: v.string() }))),
   }).index("by_user", ["userId"]),
 });

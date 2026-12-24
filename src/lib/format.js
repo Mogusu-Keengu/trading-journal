@@ -50,3 +50,10 @@ export const fmtLongDate = (key) =>
 export const priceFmt = (v) => (v == null || v === 0 ? '—' : Math.abs(v) >= 100 ? v.toFixed(2) : v.toFixed(5));
 export const cls = (...a) => a.filter(Boolean).join(' ');
 export const pnlColor = (v) => (v > 0 ? 'text-gain' : v < 0 ? 'text-loss' : 'text-zinc-400');
+
+// Kenyan time (Africa/Nairobi, UTC+3) regardless of the browser's own time zone.
+const EAT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+export const fmtEAT = (iso) => {
+  const p = Object.fromEntries(EAT.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} ${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+};

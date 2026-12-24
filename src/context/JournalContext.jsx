@@ -1,8 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { backend } from '../lib/api.js';
 import { EMPTY_DATA, loadCache, runSync, saveCache } from '../lib/syncEngine.js';
-import { applyFilters, computeStats, rangeBounds } from '../lib/analytics.js';
-
+import { DEFAULT_SESSIONS, applyFilters, computeStats, rangeBounds } from '../lib/analytics.js';
 const Ctx = createContext(null);
 export const useJournal = () => useContext(Ctx);
 
@@ -107,13 +106,15 @@ export function JournalProvider({ children }) {
 
   const [from, to] = useMemo(() => rangeBounds(range, custom), [range, custom]);
 
+    const sessions = data.settings.sessions?.length ? data.settings.sessions : DEFAULT_SESSIONS;
+
   const trades = useMemo(() => {
     const inRange = scopedTrades.filter((t) => {
       const c = new Date(t.closeTime);
       return c >= from && c < to;
     });
-    return applyFilters(inRange, filters).sort((a, b) => new Date(a.closeTime) - new Date(b.closeTime));
-  }, [scopedTrades, from, to, filters]);
+        return applyFilters(inRange, filters, sessions).sort((a, b) => new Date(a.closeTime) - new Date(b.closeTime));
+  }, [scopedTrades, from, to, filters, sessions]);
 
   // capital at the start of the range = starting balances + P&L realised before it
   const capital0 = useMemo(() => {
@@ -159,7 +160,7 @@ export function JournalProvider({ children }) {
     ...data, loaded, error, me, syncing, lastSyncAt, sync, refresh: sync,
     selectedIds, setSelectedIds, scopeIds, scopeAccounts, isAll,
     range, setRange, custom, setCustom, from, to,
-    filters, setFilters,
+    filters, setFilters,sessions,
     allTrades: data.trades, trades, scopedTrades, scopedOpen, capital0, stats, prevStats, symbol,
     tradeId, setTradeId, updateTrade, saveJournal, saveSettings,
   };

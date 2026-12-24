@@ -45,7 +45,7 @@ export async function metaImpl(ctx: QueryCtx, userId: Id<"users">) {
   }
   const s = await ctx.db.query("settings").withIndex("by_user", (q) => q.eq("userId", userId)).unique();
   const settings = s
-    ? { currencySymbol: s.currencySymbol, setups: s.setups, mistakes: s.mistakes }
+    ? { currencySymbol: s.currencySymbol, setups: s.setups, mistakes: s.mistakes, sessions: s.sessions }
     : DEFAULT_SETTINGS;
   return {
     accounts: accounts.map(clientAccount),

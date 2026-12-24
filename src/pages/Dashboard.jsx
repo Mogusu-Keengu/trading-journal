@@ -51,11 +51,11 @@ function Welcome() {
 }
 
 export default function Dashboard() {
-  const { accounts, trades, scopedTrades, scopedOpen, stats: s, prevStats: p, capital0, filters, symbol, setTradeId, range } = useJournal();
+  const { accounts, trades, scopedTrades, scopedOpen, stats: s, prevStats: p, capital0, filters, symbol, setTradeId, range, sessions } = useJournal();
   const [mode, setMode] = useState('P&L');
   const m = (v) => money(v, { symbol });
 
-  const calTrades = useMemo(() => applyFilters(scopedTrades, filters), [scopedTrades, filters]);
+  const calTrades = useMemo(() => applyFilters(scopedTrades, filters, sessions), [scopedTrades, filters, sessions]);
   const series = useMemo(() => cumulativeSeries(trades, capital0), [trades, capital0]);
   const main = useMemo(() => {
     const key = mode === 'P&L' ? 'cum' : mode === 'Equity' ? 'equity' : 'dd';
